@@ -164,3 +164,5 @@ _install_run_passthrough_completion() {
 if direnv version &> /dev/null; then
     eval "$(direnv hook bash)"
 fi
+
+test -f ~/.cargo/env && source ~/.cargo/env
