@@ -91,6 +91,13 @@ fi
 LAUNCH_DIR="$PWD"
 EXTRA_MOUNTS=()
 
+# Per-host mounts (one Docker --mount value per line, no leading or trailing whitespace)
+while IFS= read -r mount_spec; do
+    if [ -n "$mount_spec" ]; then
+        EXTRA_MOUNTS+=("--mount" "$mount_spec")
+    fi
+done <<< "${IA_CONTAINER_MOUNTS:-}"
+
 # Dotfiles installed by ../../install.sh are symlinks whose targets live under
 # this repo's files/ dir (absolute paths). Mount the whole repo read-only at its
 # real path so those symlinks (e.g. ~/.claude/statusline-command.sh) resolve
