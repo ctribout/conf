@@ -75,6 +75,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tree \
     tzdata \
     unzip \
+    wget \
     zip \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
@@ -154,6 +155,8 @@ RUN pipx ensurepath && \
     yamllint
 
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+
+# IA_DOCKERFILE_LOCAL
 
 ARG NPM_CACHEBUST
 RUN npm install -g @anthropic-ai/claude-code \

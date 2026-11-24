@@ -17,7 +17,26 @@ if [ "$REINSTALL_AGENTS" = true ]; then
     NPM_CACHEBUST="$(date +%s)"
 fi
 
-docker build \
+BUILD_SECRET_FLAGS=()
+if [ -n "${GITLAB_API_TOKEN:-}" ]; then
+    BUILD_SECRET_FLAGS+=(--secret "id=gitlab_token,env=GITLAB_API_TOKEN")
+fi
+
+LOCAL_DOCKERFILE="$HOME/.dockerfile.ia.local"
+{
+    while IFS= read -r line || [ -n "$line" ]; do
+        if [ "$line" = "# IA_DOCKERFILE_LOCAL" ]; then
+            if [ -f "$LOCAL_DOCKERFILE" ]; then
+                cat "$LOCAL_DOCKERFILE"
+                printf '\n'
+            fi
+        else
+            printf '%s\n' "$line"
+        fi
+    done < Dockerfile
+} | docker build \
+    -f - \
+    "${BUILD_SECRET_FLAGS[@]}" \
     --build-arg UID="$(id -u)" \
     --build-arg GID="$(id -g)" \
     --build-arg NPM_CACHEBUST="$NPM_CACHEBUST" \
