@@ -85,6 +85,7 @@ vim.opt.splitright = true -- Put new windows right of current
 vim.opt.termguicolors = true
 vim.opt.virtualedit = "block" -- Allow cursor to move where there is no text in visual block mode
 vim.opt.wildmode = "longest:full,full" -- Command-line completion mode
+vim.opt.winborder = "single"
 vim.opt.winminwidth = 5 -- Minimum window width
 vim.opt.shortmess:append({
   W = true,  -- don't give "written" or "[w]" when writing a file
