@@ -5,7 +5,7 @@ ARG GID=1000
 # https://github.com/rtk-ai/rtk/releases
 ARG RTK_VERSION=v1.2.1
 # https://github.com/vercel-labs/skills/releases
-ARG SKILLS_CLI_VERSION=1.9.0
+ARG SKILLS_CLI_VERSION=1.9.1
 # https://github.com/mattpocock/skills/releases
 ARG MATTPOCOCK_SKILLS_REF=v1.3.2
 ENV DEBIAN_FRONTEND=noninteractive
@@ -37,18 +37,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bc \
     bubblewrap \
     build-essential \
-    ca-certificates \
     cmake \
     curl \
     fd-find \
-    ghostscript \
     git \
     graphviz \
     imagemagick \
     jq \
-    latexmk \
     less \
-    lmodern \
     ltrace \
     lua-check \
     ncat \
@@ -66,12 +62,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     sqlite3 \
     strace \
     tesseract-ocr \
-    texlive-fonts-extra \
-    texlive-fonts-recommended \
-    texlive-lang-french \
-    texlive-latex-extra \
-    texlive-latex-recommended \
-    texlive-plain-generic \
     tree \
     tzdata \
     unzip \
