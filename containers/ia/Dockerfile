@@ -3,9 +3,9 @@ FROM ubuntu:24.04
 ARG UID=1000
 ARG GID=1000
 # https://github.com/rtk-ai/rtk/releases
-ARG RTK_VERSION=v1.2.1
+ARG RTK_VERSION=v1.3.0
 # https://github.com/vercel-labs/skills/releases
-ARG SKILLS_CLI_VERSION=1.9.1
+ARG SKILLS_CLI_VERSION=1.10.0
 # https://github.com/mattpocock/skills/releases
 ARG MATTPOCOCK_SKILLS_REF=v1.3.2
 ENV DEBIAN_FRONTEND=noninteractive
@@ -70,12 +70,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 
-# Node from NodeSource, not the distro: ubuntu 24.04 ships node 18, while
-# @anthropic-ai/claude-code and friends require >= 22.
+# Node from NodeSource: the agent CLIs need a newer Node than the distro ships.
 RUN install -d -m 0755 /etc/apt/keyrings \
     && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
         -o /etc/apt/keyrings/nodesource.asc \
-    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_22.x nodistro main" \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.asc] https://deb.nodesource.com/node_24.x nodistro main" \
     > /etc/apt/sources.list.d/nodesource.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends nodejs \
@@ -83,7 +82,7 @@ RUN install -d -m 0755 /etc/apt/keyrings \
 
 RUN curl -sSL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 \
     -o /usr/local/bin/hadolint \
-    && chmod +x /usr/local/bin/hadolint
+    && chmod 0755 /usr/local/bin/hadolint
 
 RUN ARCH=$(dpkg --print-architecture) \
     && curl -fsSL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${ARCH}" \
