@@ -148,7 +148,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no
 # IA_DOCKERFILE_LOCAL
 
 ARG NPM_CACHEBUST
-RUN npm install -g @anthropic-ai/claude-code \
+RUN npm install -g --allow-scripts=@anthropic-ai/claude-code @anthropic-ai/claude-code \
     && ln -s /home/dev/.npm-global/bin/claude /home/dev/.local/bin/claude
 RUN npm install -g @openai/codex
 RUN npm install -g @github/copilot
