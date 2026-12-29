@@ -11,6 +11,18 @@ ARG SKILLS_CLI_VERSION=1.13.0
 ARG MATTPOCOCK_SKILLS_REF=v1.3.2
 # https://github.com/microsoft/playwright-cli/releases
 ARG PLAYWRIGHT_CLI_VERSION=0.1.27
+# https://github.com/hadolint/hadolint/releases
+ARG HADOLINT_VERSION=2.18.0
+# https://github.com/mikefarah/yq/releases
+ARG YQ_VERSION=4.55.1
+# https://github.com/mvdan/sh/releases
+ARG SHFMT_VERSION=3.15.0
+# https://gitlab.com/gitlab-org/cli/-/releases
+ARG GLAB_VERSION=1.141.0
+# https://github.com/neovim/neovim/releases
+ARG NEOVIM_VERSION=0.13.0
+# https://github.com/tree-sitter/tree-sitter/releases
+ARG TREE_SITTER_VERSION=0.27.3
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV DEVCONTAINER=true
@@ -116,15 +128,20 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && runuser -u dev -- playwright-cli install-browser chromium --no-shell \
     && rm -rf /var/lib/apt/lists/*
 
-RUN curl -sSL https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64 \
-    -o /usr/local/bin/hadolint \
+RUN ARCH=$(dpkg --print-architecture) \
+    && case "$ARCH" in \
+         amd64) HADOLINT_ARCH=x86_64 ;; \
+         arm64) HADOLINT_ARCH=arm64 ;; \
+         *) echo "unsupported arch: $ARCH" >&2; exit 1 ;; \
+       esac \
+    && curl -fsSL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-${HADOLINT_ARCH}" \
+        -o /usr/local/bin/hadolint \
     && chmod 0755 /usr/local/bin/hadolint
 
 RUN ARCH=$(dpkg --print-architecture) \
-    && curl -fsSL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${ARCH}" \
+    && curl -fsSL "https://github.com/mikefarah/yq/releases/download/v${YQ_VERSION}/yq_linux_${ARCH}" \
         -o /usr/local/bin/yq \
-    && SHFMT_VER=$(curl -fsSL https://api.github.com/repos/mvdan/sh/releases/latest | jq -r .tag_name) \
-    && curl -fsSL "https://github.com/mvdan/sh/releases/download/${SHFMT_VER}/shfmt_${SHFMT_VER}_linux_${ARCH}" \
+    && curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${ARCH}" \
         -o /usr/local/bin/shfmt \
     && chmod +x /usr/local/bin/yq /usr/local/bin/shfmt
 
@@ -137,21 +154,18 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
     && rm -rf /var/lib/apt/lists/*
 
 RUN ARCH=$(dpkg --print-architecture) \
-    && GLAB_URL=$(curl -sSfL "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/releases/permalink/latest" \
-        | jq -r --arg s "linux_${ARCH}.deb" '.assets.links[] | select(.name | endswith($s)) | .url') \
-    && curl -fsSL "$GLAB_URL" -o /tmp/glab.deb \
+    && curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${ARCH}.deb" \
+        -o /tmp/glab.deb \
     && dpkg -i /tmp/glab.deb \
     && rm /tmp/glab.deb
 
-# Neovim: latest stable from GitHub (matches the host, not the distro package) so
-# core config can be load-tested headless with `nvim -l` / `nvim --headless`
 RUN ARCH=$(dpkg --print-architecture) \
     && case "$ARCH" in \
          amd64) NVIM_ARCH=x86_64 ;; \
          arm64) NVIM_ARCH=arm64 ;; \
          *) echo "unsupported arch: $ARCH" >&2; exit 1 ;; \
        esac \
-    && curl -fsSL "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz" \
+    && curl -fsSL "https://github.com/neovim/neovim/releases/download/v${NEOVIM_VERSION}/nvim-linux-${NVIM_ARCH}.tar.gz" \
         -o /tmp/nvim.tar.gz \
     && tar -C /opt -xzf /tmp/nvim.tar.gz \
     && ln -s "/opt/nvim-linux-${NVIM_ARCH}/bin/nvim" /usr/local/bin/nvim \
@@ -164,7 +178,7 @@ RUN ARCH=$(dpkg --print-architecture) \
          arm64) TS_ARCH=arm64 ;; \
          *) echo "unsupported arch: $ARCH" >&2; exit 1 ;; \
        esac \
-    && curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-${TS_ARCH}.gz" \
+    && curl -fsSL "https://github.com/tree-sitter/tree-sitter/releases/download/v${TREE_SITTER_VERSION}/tree-sitter-linux-${TS_ARCH}.gz" \
         | gunzip > /usr/local/bin/tree-sitter \
     && chmod +x /usr/local/bin/tree-sitter
 
