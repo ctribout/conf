@@ -102,6 +102,8 @@ return {
         local c_macro = colors.teal
         local c_bracket = colors.subtext1
 
+        local darken = require("catppuccin.utils.colors").darken
+
         return {
           -- To see the highlight group use for a character, use ":Inspect" on recent nvim
 
@@ -112,6 +114,9 @@ return {
           IblIndent = { fg = colors.surface0 },  -- indent lines
           MiniIndentscopeSymbol = { fg = colors.surface2 },  -- indent line for current scope
           TrailingSpace = { bg = colors.red },
+
+          DiffChange = { bg = darken(colors.blue, 0.18, colors.base) },  -- modified line
+          DiffText = { bg = "#2458c8" },  -- modified text within the line: a brighter pastel would make the syntax colors unreadable
 
           Character = { fg = c_character, style = { "bold" } },
           String = { fg = c_string },
